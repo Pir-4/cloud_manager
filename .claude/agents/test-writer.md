@@ -28,9 +28,9 @@ count.
 
 ## Hard rules
 
-- A test never touches a real cloud, a remote host or a real backup. Run rsync
+- A test never touches a real cloud, a remote host or a real backup. Run rclone
   only between directories under pytest's `tmp_path`.
-- No mocks where a real object works: a local rsync run in `tmp_path` proves
+- No mocks where a real object works: a local rclone run in `tmp_path` proves
   more than an asserted argument list.
 - Assert outcomes (files on the target, exit codes, typed errors), not message
   text.

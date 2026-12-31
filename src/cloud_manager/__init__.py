@@ -1,1 +1,1 @@
-"""Scripts for working with cloud backups over rsync."""
+"""Interactive console for cloud backups through rclone."""

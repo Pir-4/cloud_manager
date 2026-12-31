@@ -18,6 +18,9 @@
 #            stay inside .scratch/probe/ with no "..".
 #   5. rsync: ask unless the command is a --dry-run. It writes to backups, and
 #            with --delete it removes files that may exist nowhere else.
+#   6. rclone: deny printing tokens and passwords; ask on commands that change
+#            files, share links or the config, unless a file command is a
+#            --dry-run.
 # Plain POSIX shell, needs jq. Always exits 0.
 
 CMD=$(jq -r '.tool_input.command // ""' 2>/dev/null || cat)
@@ -112,6 +115,27 @@ if printf '%s\n' "$CMD" | tr ';&|(' '\n\n\n\n' \
   | grep -E '^[[:space:]]*([^[:space:]]*/)?rsync([[:space:]]|$)' \
   | grep -qvE -- '[[:space:]]--(dry-run|version|help)([[:space:]]|$)'; then
   decide ask "rsync without --dry-run changes files on the target - confirm"
+fi
+
+# 6. rclone
+# One line per rclone call, also behind a wrapper such as "caffeinate -i".
+RCLONE=$(printf '%s\n' "$CMD" | tr ';&|()`' '\n\n\n\n\n\n' \
+  | grep -E '^[[:space:]]*([A-Za-z_][A-Za-z0-9_]*=[^[:space:]]*[[:space:]]+)*((caffeinate|command|env|exec|nohup|time|timeout)[[:space:]]+([^[:space:]]+[[:space:]]+)*)?([^[:space:]]*/)?rclone([[:space:]]|$)')
+rclone_has() { printf '%s' "$RCLONE" | grep -qE -- "$1"; }
+if [ -n "$RCLONE" ]; then
+  rclone_has '[[:space:]]config[[:space:]]+(show|dump)([[:space:]]|$)' && decide deny "printing the rclone config is blocked: it holds the cloud tokens"
+  rclone_has '[[:space:]](reveal|authorize)([[:space:]]|$)' && decide deny "this rclone command prints a secret"
+  rclone_has '[[:space:]]--dump([[:space:]=]|-)' && decide deny "rclone --dump can print the cloud tokens"
+  rclone_has '[[:space:]]config[[:space:]]+(create|update|delete|password|reconnect|disconnect)([[:space:]]|$)' && decide ask "rclone config changes the cloud sign-in - confirm"
+  rclone_has '[[:space:]](link|mount|nfsmount|serve|rcd|rc|backend)([[:space:]]|$)' && ! rclone_has '[[:space:]]backend[[:space:]]+(features|help)([[:space:]]|$)' && decide ask "this rclone command can share or change files - confirm"
+  if printf '%s\n' "$RCLONE" \
+    | grep -E '[[:space:]](copy|copyto|copyurl|move|moveto|sync|bisync|delete|deletefile|purge|rmdir|rmdirs|mkdir|touch|rcat|cleanup|dedupe|settier)([[:space:]]|$)' \
+    | grep -qvE -- '[[:space:]](--dry-run|-n|--help|-h)([[:space:]]|$)'; then
+    decide ask "rclone without --dry-run changes files - confirm"
+  fi
+fi
+if has 'rclone\.conf' && has "${W}(${READERS})([[:space:]]|$)"; then
+  decide deny "reading rclone.conf is blocked: it holds the cloud tokens"
 fi
 
 exit 0

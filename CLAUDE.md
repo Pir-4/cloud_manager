@@ -4,10 +4,11 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 
 ## Project
 
-A set of Python scripts the owner uses to work with their clouds (backups) over
-`rsync`. The repository holds only the scaffold so far: `src/cloud_manager/` is
-an empty package, and no script, configuration format or CLI library has been
-chosen. Those are the owner's decisions; when one is made, record it here.
+An interactive console the owner uses to work with their clouds (backups)
+through `rclone`. The user picks a flow and then the clouds; flows share the
+code that runs rclone. The repository holds only the scaffold so far:
+`src/cloud_manager/` is an empty package, and the design is still being settled.
+Terms are in `GLOSSARY.md`, decisions in `docs/adr/`.
 
 ## Commands
 
@@ -25,17 +26,22 @@ uv add <package>          # runtime dependency; --dev for tooling
 
 Python 3.14, managed by `uv`; never `pip`.
 
-## rsync
+## rclone
 
-- `/usr/bin/rsync` on the owner's Mac is **openrsync** (2.6.9 compatible), not
-  rsync 3. It rejects `--info=progress2`, `--mkpath`, `--append-verify`,
-  `--protect-args`, `--iconv` and `--checksum-choice`; `--backup-dir`,
-  `--partial-dir`, `--delete-after` and `--itemize-changes` work. Check an
-  option against the binary the script will actually run.
+- rclone owns sign-in. Never read or print its config: no `rclone config show`,
+  `rclone config dump` or reading `rclone.conf`.
+- Hashes differ per cloud: Google Drive has MD5, SHA1 and SHA256, pCloud (EU
+  region) SHA1 and SHA256, Mail.ru only its own type. Mail.ru and pCloud have
+  no common hash, so `rclone check` compares sizes unless it downloads the
+  files. `rclone backend features <remote>:` lists what a cloud supports.
+- Rate limiting looks like missing files: `invalid character '<'` or `march
+  failed` in the log means the listing is incomplete. Pause and retry with lower
+  `--checkers` and `--tpslimit`; never read such a run as a result.
 - The data on the other end is backups, possibly the only copy. While
-  developing, run rsync between local scratch directories; against a real
-  target, start with `--dry-run`. The Bash guard asks before any direct
-  `rsync` without `--dry-run`, but it cannot see an rsync started from Python.
+  developing, run rclone between local scratch directories; against a real
+  cloud, start with `--dry-run`. Never use `rclone sync` (ADR 0002). The Bash
+  guard asks before a direct rclone command that changes files, but it cannot
+  see an rclone started from Python.
 
 ## Quality gates
 
@@ -56,7 +62,8 @@ Commit titles are `<type>: <summary>` or `<type>(<scope>): <summary>`, at most
 ## Working agreement
 
 - Use English for code, comments and documentation, Russian for discussion
-  (unless the owner switches to English).
+  (unless the owner switches to English). The console's own menus, messages and
+  reports are in Russian: the owner is its only user.
 - "сделай" / "напиши": implement end to end, then report what was decided and
   why. "как лучше" / "давай подумаем" / "спроектируем": options and a
   recommendation first, no code until the approach is settled.
@@ -79,9 +86,10 @@ text for private data:
 
 - credentials of any kind: passwords, tokens, keys, values from `.env` files;
 - the owner's infrastructure: hostnames, IPs, ports, logins, cloud accounts,
-  bucket, share and remote names;
+  bucket, share and remote names (naming Mail.ru, Google Drive, Google Photos
+  and pCloud as supported services is fine);
 - what is in the backups: real file and directory names, absolute local paths,
-  and raw rsync output, logs or screenshots that contain any of these;
+  and raw rclone output, logs or screenshots that contain any of these;
 - people and work: names, email addresses, employer, anything about third
   parties.
 

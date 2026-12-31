@@ -1,11 +1,12 @@
 # cloud_manager
 
-Python scripts for working with cloud backups over `rsync`.
+An interactive console for working with cloud backups through `rclone`.
 
 ## Setup
 
-Needs [uv](https://docs.astral.sh/uv/) and `rsync`; uv installs the Python
-version pinned in `.python-version`.
+Needs [uv](https://docs.astral.sh/uv/) and
+[rclone](https://rclone.org/install/); uv installs the Python version pinned in
+`.python-version`.
 
 ```bash
 make setup

@@ -1,0 +1,7 @@
+# Gitignored files Claude Code copies into every worktree it creates
+# (claude --worktree, subagent worktrees, desktop parallel sessions).
+# Patterns use .gitignore syntax; only files that are also gitignored are copied.
+# Copies, not symlinks: edit the original and recreate the worktree to refresh.
+.env
+docs/agents/
+docs/adr/

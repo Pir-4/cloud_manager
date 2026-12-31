@@ -67,10 +67,10 @@ feat: add dry-run flag to the backup script
 
 With body:
 ```
-refactor: build rsync arguments in one place
+refactor: build rclone arguments in one place
 
 - Move option handling out of the scripts so they cannot disagree
-- Reject an empty source path before rsync starts
+- Reject an empty source path before rclone starts
 ```
 
 ## Output

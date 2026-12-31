@@ -1,7 +1,7 @@
 [project]
 name = "cloud-manager"
 version = "0.1.0"
-description = "Scripts for working with cloud backups over rsync"
+description = "Interactive console for cloud backups through rclone"
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = []

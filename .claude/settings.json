@@ -38,7 +38,6 @@
       "Bash(make typecheck*)",
       "Bash(make lock-check*)",
       "Bash(make check*)",
-      "Bash(make tickets*)",
       "Bash(uv run python .scratch/probe/*)",
       "Bash(rm .scratch/probe/*)",
       "Bash(rm -r .scratch/probe/*)",

@@ -1,4 +1,4 @@
-.PHONY: help setup install-hooks test coverage lint format fix typecheck lock-check check tickets
+.PHONY: help setup install-hooks test coverage lint format fix typecheck lock-check check
 
 help: ## List the targets
 	@grep -hE '^[a-zA-Z_-]+:.*?## ' $(MAKEFILE_LIST) | awk 'BEGIN {FS = ":.*?## "}; {printf "  %-14s %s\n", $$1, $$2}'
@@ -39,8 +39,3 @@ lock-check: ## Fail if uv.lock is out of date with pyproject.toml
 	@uv lock --check
 
 check: lock-check lint typecheck coverage ## Everything CI checks, locally
-
-# --- Local tickets -----------------------------------------------------------
-
-tickets: ## Local tickets in .scratch/ as a table; FEATURE=<slug> for one feature
-	@scripts/tickets.sh $(FEATURE)

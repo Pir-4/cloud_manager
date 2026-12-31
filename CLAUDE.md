@@ -70,15 +70,34 @@ Commit titles are `<type>: <summary>` or `<type>(<scope>): <summary>`, at most
   it blocks force-push, push to `main`, `--no-verify`, shell reads of `.env`
   and PR merges. A denial is policy; do not work around it.
 
+## Public repository
+
+The GitHub repository is public. Commits (ADRs and docs included), branch
+names, PRs, issues, comments and labels are readable by anyone, and deleting
+them later does not unpublish them. Before sending any of these, check the full
+text for private data:
+
+- credentials of any kind: passwords, tokens, keys, values from `.env` files;
+- the owner's infrastructure: hostnames, IPs, ports, logins, cloud accounts,
+  bucket, share and remote names;
+- what is in the backups: real file and directory names, absolute local paths,
+  and raw rsync output, logs or screenshots that contain any of these;
+- people and work: names, email addresses, employer, anything about third
+  parties.
+
+Replace it with a placeholder (`backup.example.com`, `/path/to/source`). If you
+are not sure whether something is private, ask the owner before publishing;
+never publish first and ask later.
+
 ## Agent skills
 
 The `mattpocock-skills` plugin is enabled in `.claude/settings.json`.
-`docs/agents/`, `docs/adr/` and `.scratch/` are gitignored: they exist only on
-the owner's machine and are absent from a fresh clone.
+`docs/agents/`, `docs/adr/` and `GLOSSARY.md` are tracked, so they are public
+too. `.scratch/` is gitignored: it exists only on the owner's machine.
 
 ### Issue tracker
 
-Issues and specs live as markdown files under `.scratch/<feature-slug>/`; `make tickets` lists them. See `docs/agents/issue-tracker.md`.
+Issues and specs live in this repository's GitHub Issues, through the `gh` CLI. They are public: apply "Public repository" above before writing one. See `docs/agents/issue-tracker.md`.
 
 ### Triage labels
 
